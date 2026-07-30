@@ -28,8 +28,8 @@ import java.util.List;
 /**
  * Central security configuration:
  * - Stateless (no HTTP session) JWT-based auth
- * - Public auth endpoints + H2 console; everything else requires a valid token
- * - CORS open for local frontend dev (tighten allowed origins for production)
+ * - Public frontend static resources & auth endpoints
+ * - CORS open for development/production
  */
 @Configuration
 @EnableWebSecurity
@@ -71,12 +71,19 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // --- Public Static Resources (Frontend) ---
+                .requestMatchers("/", "/index.html", "/*.html", "/*.css", "/*.js", "/favicon.ico").permitAll()
+                .requestMatchers("/static/**", "/css/**", "/js/**", "/images/**").permitAll()
+
+                // --- Public API Endpoints ---
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
+                
                 // Browsing NGOs and the leaderboard is public — no login needed to look around
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/ngos/**").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/leaderboard/**").permitAll()
+                
                 // Donating and downloading a receipt require a logged-in donor
                 .requestMatchers("/api/donate").authenticated()
                 .requestMatchers("/api/receipts/**").authenticated()
