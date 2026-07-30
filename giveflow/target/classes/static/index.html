@@ -241,7 +241,7 @@ body { font-family: var(--font-sans); background: var(--bg-void); color: var(--t
 'use strict';
 
 // Point this at your deployed backend when you go live (e.g. https://your-app.onrender.com/api).
-const API_BASE = 'http://localhost:8080/api';
+const API_BASE_URL = window.location.origin + "/api";
 const API_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
 
 let activeNgoId = null;
